@@ -15,6 +15,10 @@ possible. The final deliverable is a presentation, which is not being worked on 
 - Plans, notes, questions and conversation in Hebrew. This file in English.
 - Never modify `data/raw/`. Write processed output elsewhere.
 - Every new assumption goes in `docs/assumptions.md`, every error source in `docs/errors.md`.
+- Never tune the data to the theory. Corrections must come from a source independent of Planck (measurement file,
+  datasheet, device calibration). No free scale factors, no self-calibration through Planck. Show what does not fit.
+- Working assumption for now: the tungsten is at the furnace temperature.
+- Git: work directly on `main`, never create other branches.
 - When the user answers an open question, update the relevant doc and remove the question.
 
 ## Read before working
@@ -33,12 +37,10 @@ possible. The final deliverable is a presentation, which is not being worked on 
 - Integration time differs between files. Normalise only after subtracting background.
 - The 1 ms files (1100, 1150, 1200 °C) are about 9x too bright relative to the 18 ms files. Likely cause: all files
   use XTiming 3, for which the manual requires >= 30 ms, so the nominal 1 ms is probably not the real exposure. Not
-  confirmed. Keep these files in the analysis, but fit a free,
-  wavelength-independent scale for the 1 ms group (`docs/analysis_plan.md`). Never hide that factor.
+  confirmed. Use the nominal time, show the mismatch, and compare these files only with each other.
 - The Planck peak (about 2.0-2.7 um) is outside the measured range. The maxima and dips in the raw spectra come
   from the instrument response, not from blackbody physics. Do not apply Wien's displacement law to them.
-- One CCD covers the whole range (not several detectors) and its sensitivity falls steeply towards 1000 nm. Always
-  correct for the response before extracting temperature: self-calibration from a reference temperature (main
-  method), and the Sony ILX511 curve (`data/reference/`) as a furnace-independent but rough estimate. Do not use the
-  StellarNet "typical efficiency" curve; its wavelength axis is stretched. See `docs/analysis_plan.md`.
+- One CCD covers the whole range (not several detectors) and its sensitivity falls steeply towards 1000 nm. Correct it
+  with the Sony ILX511 and ILX511B datasheet curves (`data/reference/`); their difference is the uncertainty. Do not
+  pick a curve because it matches Planck better.
 - Drop the last sample of every file (1161.5 nm); it is an artefact.

@@ -28,8 +28,21 @@ sony = np.c_[400 + (s[:, 0] - 187.6) / 252.0 * 600, (280.2 - s[:, 1]) / 171.0]
 t = segment_midpoints("StellarNet-Typical-Detector-Efficiency-Curve.pdf", 0, (146, 711, 130, 500), 30)
 stellar = np.c_[200 + (t[:, 0] - 145.8) / 565.9 * 900, (501.4 - t[:, 1]) / 371.4]
 
+# The ILX511B curve is one bezier path: sample it densely.
+page = pymupdf.open(REF / "ILX511B sensor sony.pdf")[11]
+path = next(d for d in page.get_drawings() if len(d["items"]) == 24 and d["items"][0][0] == "c")
+u = np.linspace(0, 1, 15)[:, None]
+b = []
+for _, *p in path["items"]:
+    p = np.array([(q.x, q.y) for q in p])
+    b.append((1 - u) ** 3 * p[0] + 3 * u * (1 - u) ** 2 * p[1] + 3 * u ** 2 * (1 - u) * p[2] + u ** 3 * p[3])
+b = np.vstack(b)
+b = b[np.unique(b[:, 0], return_index=True)[1]]
+sony_b = np.c_[400 + (b[:, 0] - 174.4) / 306.8 * 600, (358.9 - b[:, 1]) / 218.1]
+
 OUT.mkdir(parents=True, exist_ok=True)
-for name, c in (("sony_ilx511_sensitivity.csv", sony), ("stellarnet_typical_efficiency.csv", stellar)):
+for name, c in (("sony_ilx511_sensitivity.csv", sony), ("sony_ilx511b_sensitivity.csv", sony_b),
+                ("stellarnet_typical_efficiency.csv", stellar)):
     np.savetxt(OUT / name, c, delimiter=",", fmt="%.4f", header="wavelength_nm,relative_sensitivity", comments="")
 
 vis = stellar[stellar[:, 0] > 402]          # part of the StellarNet curve above the UV coating
