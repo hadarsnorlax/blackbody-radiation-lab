@@ -19,6 +19,7 @@ possible. The final deliverable is a presentation, which is not being worked on 
   datasheet, device calibration). No free scale factors, no self-calibration through Planck. Show what does not fit.
 - Working assumption for now: the tungsten is at the furnace temperature.
 - Git: work directly on `main`, never create other branches.
+- Do not reopen topics listed as dropped in `docs/assumptions.md`.
 - When the user answers an open question, update the relevant doc and remove the question.
 
 ## Read before working
