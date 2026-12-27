@@ -1,0 +1,3 @@
+# Keep raw instrument files byte-identical
+*.SSM -text
+*.pdf binary

@@ -1,0 +1,44 @@
+# Blackbody radiation lab
+
+Student lab project: measure thermal radiation from a tungsten block in a furnace (800-1200 °C) with a
+StellarNet BLUE-Wave VIS-25 fiber spectrometer, and extract physical quantities and relations from the spectra. The setup was built by the
+students with their instructor; there is no official lab manual.
+
+**Status:** setup built, all measurements done. Current goal: analyse the data in as many relevant ways as
+possible. The final deliverable is a presentation, which is not being worked on yet.
+
+## Working rules
+- Never invent experimental details. If something is missing or contradictory, ask the user and record it in
+  `docs/open_questions.md`.
+- Keep apart: what the user said, what was read from the files, and general physics knowledge.
+- Python only. Code, comments in code, plot titles and axis labels in English.
+- Plans, notes, questions and conversation in Hebrew. This file in English.
+- Never modify `data/raw/`. Write processed output elsewhere.
+- Every new assumption goes in `docs/assumptions.md`, every error source in `docs/errors.md`.
+- When the user answers an open question, update the relevant doc and remove the question.
+
+## Read before working
+- `docs/experiment.md` - setup and procedure
+- `docs/assumptions.md` - single place for all assumptions and their status
+- `docs/errors.md` - single place for error sources, their size and treatment
+- `docs/data.md` - file format, integration times, saturation, known problems. Read before touching data.
+- `docs/instrument.md` - spectrometer specs, settings and what they imply
+- `docs/physics.md` - formulas and the measurement model
+- `docs/analysis_plan.md` - agreed directions and proposed ones
+- `docs/open_questions.md` - unresolved issues
+- `docs/references/` - manufacturer PDFs (spectrometer manual, detector datasheet, efficiency curve)
+
+## Easy to get wrong
+- 800 °C and 1200 °C are saturated (counts = 65535) over wide ranges; mask those points.
+- Integration time differs between files. Normalise only after subtracting background.
+- The 1 ms files (1100, 1150, 1200 °C) are about 9x too bright relative to the 18 ms files. Likely cause: all files
+  use XTiming 3, for which the manual requires >= 30 ms, so the nominal 1 ms is probably not the real exposure. Not
+  confirmed. Keep these files in the analysis, but fit a free,
+  wavelength-independent scale for the 1 ms group (`docs/analysis_plan.md`). Never hide that factor.
+- The Planck peak (about 2.0-2.7 um) is outside the measured range. The maxima and dips in the raw spectra come
+  from the instrument response, not from blackbody physics. Do not apply Wien's displacement law to them.
+- One CCD covers the whole range (not several detectors) and its sensitivity falls steeply towards 1000 nm. Always
+  correct for the response before extracting temperature: self-calibration from a reference temperature (main
+  method), and the Sony ILX511 curve (`data/reference/`) as a furnace-independent but rough estimate. Do not use the
+  StellarNet "typical efficiency" curve; its wavelength axis is stretched. See `docs/analysis_plan.md`.
+- Drop the last sample of every file (1161.5 nm); it is an artefact.
