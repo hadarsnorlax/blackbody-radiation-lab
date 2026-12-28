@@ -136,22 +136,25 @@ def by_group():
 
 
 def versus_temperature():
-    fig, ax = plt.subplots(figsize=(9.5, 6))
+    fig, ax = plt.subplots(figsize=(10.5, 7))
     waves = {600: "#84b9f3", 700: "#338ced", 850: "#1757ac", 1000: "#191919"}
-    print("Net counts per nominal ms, relative to 1000 C")
+    short = np.array([DATA[t]["ms"] == 1 for t in TEMPS])
+    temps = np.array(TEMPS)
+    print("Net counts per nominal ms, and growth factor of each 50 C step")
     for (w, c), marker in zip(waves.items(), "osD^"):
         y = np.array([at(t, w) / DATA[t]["ms"] for t in TEMPS])
-        y /= y[TEMPS.index(1000)]
-        print(f"  {w} nm", dict(zip(TEMPS, y.round(3).tolist())))
-        for k, part in enumerate((slice(0, 6), slice(6, 9))):      # do not connect across the 1 ms jump
-            ax.semilogy(TEMPS[part], y[part], marker=marker, color=c, lw=2, ms=8, mec="white",
-                        label=None if k else f"{w} nm")
-    ax.axvspan(1075, 1210, color="#f3f3f3", zorder=0)
-    ax.text(1142, 0.035, "nominal 1 ms:\nscale not comparable\nwith the other points", ha="center", fontsize=9.5,
-            color=MUTED)
-    ax.set(xlabel="Furnace temperature [°C]", ylabel="Net counts per nominal ms, relative to 1000 °C", xlim=(790, 1210))
-    ax.set_title("Signal growth with temperature at fixed wavelengths (saturated points omitted)")
-    ax.legend(loc="upper left")
+        step = y[1:] / y[:-1]
+        print(f"  {w} nm", dict(zip(TEMPS, y.round(1).tolist())), step.round(2).tolist())
+        ax.semilogy(temps[~short], y[~short], ls="none", marker=marker, color=c, ms=9, mec="white", label=f"{w} nm")
+        ax.semilogy(temps[short], y[short], ls="none", marker=marker, mfc="#f0f0f0", mec=c, mew=2, ms=8)
+    ax.axvspan(1075, 1215, color="#f0f0f0", zorder=0)       # the 1 ms measurements
+    ax.axvline(925, color=MUTED, lw=1, ls=":")              # 87 ms / 18 ms boundary
+    for ms, ts in GROUPS.items():
+        ax.text(np.mean(ts), 1.4e5, f"{ms} ms", ha="center", va="center", fontsize=10, color=INK)
+    ax.set(xlabel="Furnace temperature [°C]", ylabel="Net counts per nominal ms (log scale)",
+           xlim=(785, 1215), ylim=(2.5, 2.2e5))
+    ax.set_title("Signal vs. temperature at fixed wavelengths")
+    ax.legend(loc="upper left", bbox_to_anchor=(0, 0.93))
     fig.tight_layout()
     save(fig, "05_signal_vs_temperature.png")
 
