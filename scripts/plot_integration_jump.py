@@ -7,6 +7,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from raw_files import raw_path
+
 ROOT = Path(__file__).resolve().parents[1]
 C2 = 14387.77          # hc/k_B [um K]
 WAVELENGTH = 700.0     # [nm], unsaturated at every temperature
@@ -16,7 +18,7 @@ BLUE, INK, MUTED = "#257de0", "#191919", "#666666"
 
 def net_rate(temp):
     """Return (background-subtracted counts per nominal ms, nominal ms)."""
-    path = ROOT / "data" / "raw" / f"{temp}C.SSM"
+    path = raw_path(temp)
     with open(path) as f:
         f.readline()
         ms = int(re.search(r"Time:\s*(\d+)ms", f.readline())[1])

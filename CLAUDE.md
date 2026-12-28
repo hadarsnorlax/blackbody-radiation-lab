@@ -34,7 +34,10 @@ possible. The final deliverable is a presentation, which is not being worked on 
 - `docs/references/` - manufacturer PDFs (spectrometer manual, detector datasheet, efficiency curve)
 
 ## Easy to get wrong
-- 800 °C and 1200 °C are saturated (counts = 65535) over wide ranges; mask those points.
+- 1200 °C is saturated (counts = 65535) over wide ranges; mask those points.
+- 800 °C has two files. Use `800CLowIntegrationTime.SSM` (87 ms, unsaturated), via `scripts/raw_files.py`. The old
+  `800C.SSM` (1000 ms, saturated) is only for the repeat check. They disagree by 14-25%, depending on wavelength;
+  do not hide this.
 - Integration time differs between files. Normalise only after subtracting background.
 - The 1 ms files (1100, 1150, 1200 °C) are about 9x too bright relative to the 18 ms files. Likely cause: all files
   use XTiming 3, for which the manual requires >= 30 ms, so the nominal 1 ms is probably not the real exposure. Not

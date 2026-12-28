@@ -11,6 +11,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from raw_files import raw_path
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "figures" / "basic"
 TEMPS = list(range(800, 1201, 50))      # furnace [C]
@@ -18,7 +20,7 @@ FULL_SCALE = 65535
 SAT_MASK = 60000                        # mask saturation with margin, as in apply_corrections.py
 BG_WINDOW = (350, 430)                  # [nm], as in apply_corrections.py
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
-COLORS = {800: "#191919", 850: "#f47230", 900: "#a8430f",
+COLORS = {800: "#f7a072", 850: "#e0601c", 900: "#8f380c",
           950: "#6aabf1", 1000: "#257de0", 1050: "#0e3d7e",
           1100: "#00b894", 1150: "#00876c", 1200: "#005443"}
 
@@ -30,7 +32,7 @@ plt.rcParams.update({"figure.facecolor": "white", "axes.edgecolor": MUTED, "axes
 
 
 def load(temp):
-    path = ROOT / "data" / "raw" / f"{temp}C.SSM"
+    path = raw_path(temp)
     with open(path) as f:
         f.readline()
         ms = int(re.search(r"Time:\s*(\d+)ms", f.readline())[1])
@@ -112,7 +114,7 @@ def comparison():
                  "Dashed (1 ms) spectra are about 9x too bright relative to the others; compare them only with each other")
     ax.legend(loc="lower center", bbox_to_anchor=(0.6, 0.0), ncols=2, fontsize=9.5)
     fig.text(0.01, 0.01, "Not corrected for detector sensitivity: the peaks, the dip near 920 nm and the fall above "
-             "950 nm are instrumental. Gaps at 800 and 1200 °C: saturated.", fontsize=8.5, color=MUTED)
+             "950 nm are instrumental. Gaps at 1200 °C: saturated.", fontsize=8.5, color=MUTED)
     fig.tight_layout(rect=(0, 0.025, 1, 1))
     save(fig, "03_comparison_all_normalized.png")
 
