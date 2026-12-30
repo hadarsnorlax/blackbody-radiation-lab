@@ -12,8 +12,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from raw_files import raw_path
-
 ROOT = Path(__file__).resolve().parents[1]
 C2 = 14387.77                       # hc/k_B [um K]
 TEMPS = list(range(800, 1201, 50))  # furnace [C]
@@ -24,7 +22,7 @@ INK, MUTED, COLORS = "#191919", "#666666", ["#257de0", "#f47230", "#00b894"]
 
 def load(temp):
     """Return raw counts on GRID, background, nominal integration time [ms]."""
-    path = raw_path(temp)
+    path = ROOT / "data" / "raw" / f"{temp}C.SSM"
     with open(path) as f:
         f.readline()
         ms = int(re.search(r"Time:\s*(\d+)ms", f.readline())[1])

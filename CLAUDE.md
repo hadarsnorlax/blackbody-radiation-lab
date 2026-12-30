@@ -28,16 +28,13 @@ possible. The final deliverable is a presentation, which is not being worked on 
 - `docs/errors.md` - single place for error sources, their size and treatment
 - `docs/data.md` - file format, integration times, saturation, known problems. Read before touching data.
 - `docs/instrument.md` - spectrometer specs, settings and what they imply
-- `docs/physics.md` - formulas and the measurement model
+- `docs/physics.md` - variables, equations and relations (part A), background (part B). Checked by `scripts/check_physics.py`
 - `docs/analysis_plan.md` - agreed directions and proposed ones
 - `docs/open_questions.md` - unresolved issues
 - `docs/references/` - manufacturer PDFs (spectrometer manual, detector datasheet, efficiency curve)
 
 ## Easy to get wrong
 - 1200 °C is saturated (counts = 65535) over wide ranges; mask those points.
-- 800 °C has two files. Use `800CLowIntegrationTime.SSM` (87 ms, unsaturated), via `scripts/raw_files.py`. The old
-  `800C.SSM` (1000 ms, saturated) is only for the repeat check. They disagree by 14-25%, depending on wavelength;
-  do not hide this.
 - Integration time differs between files. Normalise only after subtracting background.
 - The 1 ms files (1100, 1150, 1200 °C) are about 9x too bright relative to the 18 ms files. Likely cause: all files
   use XTiming 3, for which the manual requires >= 30 ms, so the nominal 1 ms is probably not the real exposure. Not

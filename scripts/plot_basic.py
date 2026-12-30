@@ -11,8 +11,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from raw_files import raw_path
-
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "figures" / "basic"
 TEMPS = list(range(800, 1201, 50))      # furnace [C]
@@ -32,7 +30,7 @@ plt.rcParams.update({"figure.facecolor": "white", "axes.edgecolor": MUTED, "axes
 
 
 def load(temp):
-    path = raw_path(temp)
+    path = ROOT / "data" / "raw" / f"{temp}C.SSM"
     with open(path) as f:
         f.readline()
         ms = int(re.search(r"Time:\s*(\d+)ms", f.readline())[1])
