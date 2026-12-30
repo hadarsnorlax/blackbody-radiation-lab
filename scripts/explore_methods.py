@@ -160,7 +160,7 @@ for name, r in {"no R": np.ones_like(WAVE), **DET}.items():
     res = [round(float(slope(lt[i:j], y[i:j])), 2) for i, j in ((0, 6), (0, 3), (3, 6), (6, 9))]
     print(f"  measured {name:8s} 800-1050, 87 ms, 18 ms, 1 ms:", res)
 
-print("\n5. WORKED EXAMPLES quoted in docs/analysis_plan.md")
+print("\n5. WORKED EXAMPLES (early feasibility check, old method names; final analysis: scripts/analysis.py)")
 H_OVER_C2 = 1.380649e-23 / 2.99792458e8 * 1e-6      # h = kB c2 / c, with c2 in um K
 w1, w2 = 650, 1000
 d = 1e3 / w1 - 1e3 / w2

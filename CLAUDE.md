@@ -4,8 +4,8 @@ Student lab project: measure thermal radiation from a tungsten block in a furnac
 StellarNet BLUE-Wave VIS-25 fiber spectrometer, and extract physical quantities and relations from the spectra. The setup was built by the
 students with their instructor; there is no official lab manual.
 
-**Status:** setup built, all measurements done. Current goal: the analysis methods chosen with the instructor (specific
-wavelengths, integral ratios, Planck fit for T, and a T^4 relation), see `docs/analysis_plan.md`. The final deliverable
+**Status:** setup built, all measurements done. All methods in `docs/analysis_plan.md` were computed by
+`scripts/analysis.py`; results and figures are explained in `docs/results.md` and await the user's review. The final deliverable
 is a presentation, which is not being worked on yet.
 
 ## Working rules
@@ -36,6 +36,7 @@ is a presentation, which is not being worked on yet.
 - `docs/instrument.md` - spectrometer specs, settings and what they imply
 - `docs/physics.md` - variables, equations and relations (part A), background (part B). Checked by `scripts/check_physics.py`
 - `docs/analysis_plan.md` - agreed directions and proposed ones
+- `docs/results.md` - results and figures of every method, with explanations
 - `docs/open_questions.md` - unresolved issues
 - `docs/references/` - manufacturer PDFs (spectrometer manual, detector datasheet, efficiency curve)
 
