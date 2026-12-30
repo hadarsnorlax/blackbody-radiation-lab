@@ -1,15 +1,12 @@
 """Apply the instrument corrections one at a time and compare with Planck.
 
-Assumption: the tungsten is at the furnace temperature. Nothing is fitted to Planck. The only
-free number is one global constant, fixed at 1000 C and 700 nm, because the absolute optical
-throughput is unknown.
+Prints tables only. The furnace temperature is used as the tungsten temperature (really an upper
+limit). Nothing is fitted to Planck. The only free number is one global constant, fixed at 1000 C
+and 700 nm, because the absolute optical throughput is unknown.
 """
 import re
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,7 +14,6 @@ C2 = 14387.77                       # hc/k_B [um K]
 TEMPS = list(range(800, 1201, 50))  # furnace [C]
 GRID = np.arange(600, 1001, 10.0)   # [nm]
 I700 = int(np.where(GRID == 700)[0][0])
-INK, MUTED, COLORS = "#191919", "#666666", ["#257de0", "#f47230", "#00b894"]
 
 
 def load(temp):
@@ -81,26 +77,3 @@ m = GRID <= 900
 for name, r in {"no detector correction": 1.0, **DETECTORS}.items():
     q = (shape / r)[m]
     print(f"  {name:26s}{q.max() / q.min():6.2f}")
-
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(12.5, 5), facecolor="white")
-net = data[1000][0] - data[1000][1]
-a1.semilogy(GRID, planck(1000) / planck(1000)[I700], color=INK, lw=2, ls="--", label="Planck, 1000 °C")
-a1.semilogy(GRID, net / net[I700], color=MUTED, lw=2, label="Measured, no detector correction")
-for (name, r), c in zip(DETECTORS.items(), COLORS):
-    a1.semilogy(GRID, net / net[I700] / r, color=c, lw=2, label=f"Corrected: {name}")
-a1.set(xlabel="Wavelength [nm]", ylabel="Intensity relative to 700 nm")
-a1.set_title("Detector sensitivity correction, 1000 °C", loc="left", fontsize=11)
-q = steps["- background, / time"]
-j = TEMPS.index(1000)
-a2.semilogy(TEMPS, b / b[j], color=INK, lw=2, ls="--", label="Planck at furnace temperature")
-v = steps["- background"]
-a2.semilogy(TEMPS, v / v[j], "s", color=MUTED, ms=8, label="Background removed only")
-a2.semilogy(TEMPS, q / q[j], "o", color=COLORS[0], ms=9, label="Background removed, divided by nominal time")
-a2.set(xlabel="Furnace temperature [°C]", ylabel="Intensity relative to 1000 °C")
-a2.set_title("Integration time correction, 700 nm", loc="left", fontsize=11)
-for a in (a1, a2):
-    a.grid(axis="y", color="#e6e6e6", lw=0.7)
-    a.spines[["top", "right"]].set_visible(False)
-    a.legend(frameon=False, fontsize=9)
-fig.tight_layout()
-fig.savefig(ROOT / "figures" / "corrections_step_by_step.png", dpi=150)
